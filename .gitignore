@@ -1,0 +1,17 @@
+# 前端依赖和构建结果
+node_modules/
+dist/
+
+# Python 虚拟环境和缓存
+.venv/
+__pycache__/
+.pytest_cache/
+
+# 本地环境配置，保留示例文件
+.env
+.env.*
+!.env.example
+
+# 自动化测试生成的结果
+reports/
+test-results/
