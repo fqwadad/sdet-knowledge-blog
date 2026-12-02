@@ -224,3 +224,13 @@ code {
     padding: 24px 20px;
   }
 }
+.markdown-body blockquote {
+  margin: 24px 0;
+  padding: 14px 18px;
+  border-left: 3px solid #2563eb;
+  background: #eff6ff;
+}
+
+.markdown-body blockquote p {
+  margin: 0;
+}

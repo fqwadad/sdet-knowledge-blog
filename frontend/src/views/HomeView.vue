@@ -1,12 +1,76 @@
+<script setup lang="ts">
+import MarkdownIt from 'markdown-it'
+import DOMPurify from 'dompurify'
+import articleSource from '../../../content/articles/learning-plan.md?raw'
+
+// 禁止直接使用 Markdown 中的原始 HTML。
+const markdown = new MarkdownIt({
+  html: false,
+})
+
+const environment = {}
+const tokens = markdown.parse(articleSource, environment)
+
+const toc: { id: string; title: string }[] = []
+const usedIds = new Set<string>()
+
+// 从二级标题生成目录，并为标题设置跳转用的 ID。
+tokens.forEach((token, index) => {
+  if (token.type !== 'heading_open' || token.tag !== 'h2') {
+    return
+  }
+
+  const inline = tokens[index + 1]
+
+  if (!inline || inline.type !== 'inline') {
+    return
+  }
+
+  const title =
+    inline.children
+      ?.map((child) => child.content)
+      .join('')
+      .trim() || inline.content
+
+  const slug =
+    title
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, '-')
+      .replace(/^-+|-+$/g, '') || 'untitled'
+
+  const baseId = `section-${slug}`
+  let id = baseId
+  let suffix = 2
+
+  // 标题重复时，追加数字，避免多个标题使用相同 ID。
+  while (usedIds.has(id)) {
+    id = `${baseId}-${suffix}`
+    suffix += 1
+  }
+
+  usedIds.add(id)
+  token.attrSet('id', id)
+  toc.push({ id, title })
+})
+
+const articleHtml = DOMPurify.sanitize(
+  markdown.renderer.render(tokens, markdown.options, environment),
+)
+</script>
+
 <template>
   <div class="reading-layout">
     <aside class="article-toc">
       <nav aria-label="本文目录" data-testid="article-toc">
         <p class="toc-title">本文目录</p>
 
-        <a href="#learning-goals">学习目标</a>
-        <a href="#learning-route">学习路线</a>
-        <a href="#first-practice">第一次练习</a>
+        <a
+          v-for="item in toc"
+          :key="item.id"
+          :href="`#${encodeURIComponent(item.id)}`"
+        >
+          {{ item.title }}
+        </a>
       </nav>
     </aside>
 
@@ -24,48 +88,7 @@
         </p>
       </header>
 
-      <section aria-labelledby="learning-goals">
-        <h2 id="learning-goals">学习目标</h2>
-
-        <p>
-          这个博客既是我的学习笔记，也是一个可以持续练习自动化测试的系统。
-        </p>
-
-        <ul>
-          <li>记录软件测试和自动化测试知识。</li>
-          <li>使用 pytest 编写接口自动化测试。</li>
-          <li>使用 Playwright 验证网页核心流程。</li>
-          <li>学习 Docker 和 GitHub Actions。</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="learning-route">
-        <h2 id="learning-route">学习路线</h2>
-
-        <ol>
-          <li>完成博客页面与 Markdown 文章展示。</li>
-          <li>使用 Docker Compose 在本地运行。</li>
-          <li>增加 API 和数据库。</li>
-          <li>编写 API 与 UI 自动化测试。</li>
-          <li>接入持续集成，再学习安全与性能测试。</li>
-        </ol>
-      </section>
-
-      <section aria-labelledby="first-practice">
-        <h2 id="first-practice">第一次练习</h2>
-
-        <p>
-          先完成一个能打开、能阅读、能通过目录跳转的页面，再逐步增加功能。
-        </p>
-
-        <pre><code>def test_learning_plan():
-    goals = ["API 自动化", "UI 自动化", "持续集成"]
-    assert len(goals) == 3</code></pre>
-
-        <p class="article-note">
-          每完成一个小目标，就验证结果，并用 Git 保存一次清楚的提交。
-        </p>
-      </section>
+      <div class="markdown-body" v-html="articleHtml"></div>
     </article>
   </div>
 </template>
