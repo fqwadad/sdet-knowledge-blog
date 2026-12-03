@@ -2,7 +2,17 @@
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import articleSource from '../../../content/articles/learning-plan.md?raw'
+import hljs from 'highlight.js/lib/core'
+import python from 'highlight.js/lib/languages/python'
+import json from 'highlight.js/lib/languages/json'
+import yaml from 'highlight.js/lib/languages/yaml'
+import bash from 'highlight.js/lib/languages/bash'
+import 'highlight.js/styles/github.css'
 
+hljs.registerLanguage('python', python)
+hljs.registerLanguage('json', json)
+hljs.registerLanguage('yaml', yaml)
+hljs.registerLanguage('bash', bash)
 // 禁止直接使用 Markdown 中的原始 HTML。
 const markdown = new MarkdownIt({
   html: false,

@@ -234,3 +234,7 @@ code {
 .markdown-body blockquote p {
   margin: 0;
 }
+.markdown-body pre code.hljs {
+  padding: 0;
+  background: transparent;
+}

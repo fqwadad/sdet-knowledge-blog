@@ -26,3 +26,30 @@ def test_learning_plan():
 ```
 
 > 每完成一个小目标，就验证结果，并用 Git 保存一次清楚的提交。
+## 代码高亮示例
+
+### JSON
+
+```json
+{
+  "title": "我的测试学习计划",
+  "published": true,
+  "reading_minutes": 5
+}
+```
+
+### YAML
+
+```yaml
+project:
+  name: sdet-knowledge-blog
+  environment: local
+  testing: true
+```
+
+### Shell
+
+```bash
+git status
+git log --oneline
+```
