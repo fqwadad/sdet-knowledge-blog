@@ -34,7 +34,8 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npm run build -- --base=/sdet-knowledge-blog/
+          npm run type-check
+          npm run build-only -- --base=/sdet-knowledge-blog/
 
       - uses: actions/upload-pages-artifact@v4
         with:
