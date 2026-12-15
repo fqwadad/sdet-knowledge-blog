@@ -13,7 +13,7 @@ const activeArticle = computed(() =>
   <div class="blog-layout">
     <aside class="sidebar">
       <RouterLink to="/" class="site-title">
-        SDET Notes
+        Butcher Notes
       </RouterLink>
 
       <p class="site-description">记录测试实践与学习过程</p>
