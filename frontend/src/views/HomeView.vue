@@ -16,6 +16,14 @@ hljs.registerLanguage('bash', bash)
 // 禁止直接使用 Markdown 中的原始 HTML。
 const markdown = new MarkdownIt({
   html: false,
+  highlight(code, languageName) {
+    const language = languageName.toLowerCase()
+    if (!language || !hljs.getLanguage(language)) {
+      return ''
+    }
+
+    return hljs.highlight(code, { language, ignoreIllegals: true }).value
+  },
 })
 
 const environment = {}
