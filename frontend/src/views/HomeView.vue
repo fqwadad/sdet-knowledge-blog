@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
-import articleSource from '../../../content/articles/learning-plan.md?raw'
 import hljs from 'highlight.js/lib/core'
 import python from 'highlight.js/lib/languages/python'
 import json from 'highlight.js/lib/languages/json'
 import yaml from 'highlight.js/lib/languages/yaml'
 import bash from 'highlight.js/lib/languages/bash'
 import 'highlight.js/styles/github.css'
+import { getArticle } from '../articles'
 
 hljs.registerLanguage('python', python)
 hljs.registerLanguage('json', json)
@@ -26,64 +28,77 @@ const markdown = new MarkdownIt({
   },
 })
 
-const environment = {}
-const tokens = markdown.parse(articleSource, environment)
+const route = useRoute()
+const article = computed(() => getArticle(route.query.note))
 
-const toc: { id: string; title: string }[] = []
-const usedIds = new Set<string>()
+const renderedArticle = computed(() => {
+  const environment = {}
+  const tokens = markdown.parse(article.value?.body ?? '', environment)
+  const toc: { id: string; title: string }[] = []
+  const usedIds = new Set<string>()
 
-// 从二级标题生成目录，并为标题设置跳转用的 ID。
-tokens.forEach((token, index) => {
-  if (token.type !== 'heading_open' || token.tag !== 'h2') {
-    return
+  // 将开头的段落显示在文章标题下方。
+  const firstToken = tokens[0]
+  const summaryTokens: typeof tokens = []
+  if (firstToken?.type === 'paragraph_open' && tokens[2]?.type === 'paragraph_close') {
+    firstToken.attrJoin('class', 'article-summary')
+    summaryTokens.push(...tokens.splice(0, 3))
   }
 
-  const inline = tokens[index + 1]
+  // 从二级标题生成目录，并为标题设置跳转用的 ID。
+  tokens.forEach((token, index) => {
+    if (token.type !== 'heading_open' || token.tag !== 'h2') {
+      return
+    }
 
-  if (!inline || inline.type !== 'inline') {
-    return
-  }
+    const inline = tokens[index + 1]
 
-  const title =
-    inline.children
-      ?.map((child) => child.content)
-      .join('')
-      .trim() || inline.content
+    if (!inline || inline.type !== 'inline') {
+      return
+    }
 
-  const slug =
-    title
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, '-')
-      .replace(/^-+|-+$/g, '') || 'untitled'
+    const title =
+      inline.children
+        ?.map((child) => child.content)
+        .join('')
+        .trim() || inline.content
 
-  const baseId = `section-${slug}`
-  let id = baseId
-  let suffix = 2
+    const slug =
+      title
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, '-')
+        .replace(/^-+|-+$/g, '') || 'untitled'
 
-  // 标题重复时，追加数字，避免多个标题使用相同 ID。
-  while (usedIds.has(id)) {
-    id = `${baseId}-${suffix}`
-    suffix += 1
-  }
+    const baseId = `section-${slug}`
+    let id = baseId
+    let suffix = 2
 
-  usedIds.add(id)
-  token.attrSet('id', id)
-  toc.push({ id, title })
+    // 标题重复时，追加数字，避免多个标题使用相同 ID。
+    while (usedIds.has(id)) {
+      id = `${baseId}-${suffix}`
+      suffix += 1
+    }
+
+    usedIds.add(id)
+    token.attrSet('id', id)
+    toc.push({ id, title })
+  })
+
+  const render = (content: typeof tokens) =>
+    DOMPurify.sanitize(markdown.renderer.render(content, markdown.options, environment))
+
+  return { toc, summaryHtml: render(summaryTokens), bodyHtml: render(tokens) }
 })
-
-const articleHtml = DOMPurify.sanitize(
-  markdown.renderer.render(tokens, markdown.options, environment),
-)
 </script>
 
 <template>
-  <div class="reading-layout">
-    <aside class="article-toc">
+  <div v-if="article" class="reading-layout">
+    <aside v-if="renderedArticle.toc.length" class="article-toc">
       <nav aria-label="本文目录" data-testid="article-toc">
         <p class="toc-title">本文目录</p>
 
         <a
-          v-for="item in toc"
+          v-for="item in renderedArticle.toc"
           :key="item.id"
           :href="`#${encodeURIComponent(item.id)}`"
         >
@@ -94,19 +109,18 @@ const articleHtml = DOMPurify.sanitize(
 
     <article class="article" data-testid="article-content">
       <nav class="breadcrumbs" aria-label="面包屑">
-        <span>学习入门</span>
+        <span>{{ article.category }}</span>
         <span aria-hidden="true"> / </span>
-        <span aria-current="page">我的测试学习计划</span>
+        <span aria-current="page">{{ article.title }}</span>
       </nav>
 
       <header class="article-header">
-        <h1>我的测试学习计划</h1>
-        <p class="article-summary">
-          从手工功能测试出发，通过一个个人博客项目，逐步学习测试开发。
-        </p>
+        <h1>{{ article.title }}</h1>
+        <div v-if="renderedArticle.summaryHtml" v-html="renderedArticle.summaryHtml"></div>
       </header>
 
-      <div class="markdown-body" v-html="articleHtml"></div>
+      <div class="markdown-body" v-html="renderedArticle.bodyHtml"></div>
     </article>
   </div>
+  <p v-else>暂无笔记。</p>
 </template>

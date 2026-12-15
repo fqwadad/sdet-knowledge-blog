@@ -74,7 +74,7 @@ a:focus-visible {
   font-size: 14px;
 }
 
-.article-link.router-link-exact-active {
+.article-link[aria-current="page"] {
   color: #1d4ed8;
   background: #e5edff;
   font-weight: 600;
