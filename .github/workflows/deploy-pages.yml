@@ -35,7 +35,7 @@ jobs:
         run: |
           npm ci
           npm run type-check
-          npm run build-only -- --base=/sdet-knowledge-blog/
+          npm run build-only -- --base=/
 
       - uses: actions/upload-pages-artifact@v4
         with:
