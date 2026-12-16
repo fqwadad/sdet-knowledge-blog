@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { getArticle } from '../articles'
 import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
@@ -22,6 +23,14 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
   ],
+})
+
+router.beforeEach((to) => {
+  // 将收藏的旧首页链接转到文章目录。
+  const note = to.query.note
+  if (to.name === 'home' && note === 'learning-plan' && !getArticle(note)) {
+    return { name: 'home', replace: true }
+  }
 })
 
 export default router

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import hljs from 'highlight.js/lib/core'
@@ -9,7 +9,7 @@ import json from 'highlight.js/lib/languages/json'
 import yaml from 'highlight.js/lib/languages/yaml'
 import bash from 'highlight.js/lib/languages/bash'
 import 'highlight.js/styles/github.css'
-import { getArticle } from '../articles'
+import { articleGroups, getArticle } from '../articles'
 
 hljs.registerLanguage('python', python)
 hljs.registerLanguage('json', json)
@@ -109,7 +109,11 @@ const renderedArticle = computed(() => {
 
     <article class="article" data-testid="article-content">
       <nav class="breadcrumbs" aria-label="面包屑">
-        <span>{{ article.category }}</span>
+        <RouterLink :to="{ name: 'home' }" aria-current-value="false">首页</RouterLink>
+        <template v-if="article.category">
+          <span aria-hidden="true"> / </span>
+          <span>{{ article.category }}</span>
+        </template>
         <span aria-hidden="true"> / </span>
         <span aria-current="page">{{ article.title }}</span>
       </nav>
@@ -122,5 +126,32 @@ const renderedArticle = computed(() => {
       <div class="markdown-body" v-html="renderedArticle.bodyHtml"></div>
     </article>
   </div>
-  <p v-else>暂无笔记。</p>
+
+  <section v-else class="directory-page">
+    <header class="article-header">
+      <h1>{{ route.query.note ? '找不到这篇笔记' : '测试开发笔记' }}</h1>
+    </header>
+
+    <RouterLink v-if="route.query.note" :to="{ name: 'home' }" aria-current-value="false">
+      返回首页
+    </RouterLink>
+
+    <nav v-else-if="articleGroups.length" aria-label="笔记目录">
+      <section v-for="group in articleGroups" :key="group.category" class="directory-group">
+        <h2>{{ group.category }}</h2>
+        <ul>
+          <li v-for="entry in group.articles" :key="entry.id">
+            <RouterLink
+              :to="{ name: 'home', query: { note: entry.id } }"
+              aria-current-value="false"
+            >
+              {{ entry.title }}
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+    </nav>
+
+    <p v-else>暂无笔记。</p>
+  </section>
 </template>

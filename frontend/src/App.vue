@@ -12,7 +12,11 @@ const activeArticle = computed(() =>
 <template>
   <div class="blog-layout">
     <aside class="sidebar">
-      <RouterLink to="/" class="site-title">
+      <RouterLink
+        :to="{ name: 'home' }"
+        class="site-title"
+        :aria-current-value="route.query.note ? 'false' : 'page'"
+      >
         Butcher Notes
       </RouterLink>
 

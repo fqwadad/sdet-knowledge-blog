@@ -104,6 +104,30 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.directory-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.directory-page .article-header {
+  max-width: 800px;
+  margin-top: 0;
+}
+
+.directory-group + .directory-group {
+  margin-top: 32px;
+}
+
+.directory-group h2 {
+  margin: 0 0 8px;
+}
+
+.directory-group ul {
+  margin: 0;
+  padding-left: 24px;
+}
+
 .breadcrumbs {
   color: #64748b;
   font-size: 13px;

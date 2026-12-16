@@ -9,6 +9,12 @@ export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
+    {
+      name: 'watch-articles',
+      configureServer(server) {
+        server.watcher.add(fileURLToPath(new URL('../content/articles/', import.meta.url)))
+      },
+    },
   ],
   resolve: {
     alias: {
