@@ -253,6 +253,37 @@ code {
     padding: 24px 20px;
   }
 }
+.markdown-body .table-scroll {
+  max-width: 100%;
+  margin: 24px 0;
+  overflow-x: auto;
+}
+
+.markdown-body .table-scroll:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+}
+
+.markdown-body table {
+  border-collapse: collapse;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+
+.markdown-body th {
+  background: #f5f7fb;
+  text-align: left;
+}
+
+.markdown-body :is(th, td) code {
+  white-space: nowrap;
+}
+
 .markdown-body blockquote {
   margin: 24px 0;
   padding: 14px 18px;

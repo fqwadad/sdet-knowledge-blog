@@ -28,6 +28,12 @@ const markdown = new MarkdownIt({
   },
 })
 
+markdown.renderer.rules.table_open = (tokens, index, options, _environment, renderer) =>
+  '<div class="table-scroll" role="region" aria-label="文章表格" tabindex="0">' +
+  renderer.renderToken(tokens, index, options)
+markdown.renderer.rules.table_close = (tokens, index, options, _environment, renderer) =>
+  renderer.renderToken(tokens, index, options) + '</div>\n'
+
 const renderImage = markdown.renderer.rules.image
 markdown.renderer.rules.image = (tokens, index, options, environment, renderer) => {
   const token = tokens[index]
