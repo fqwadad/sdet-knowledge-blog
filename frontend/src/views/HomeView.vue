@@ -9,7 +9,7 @@ import json from 'highlight.js/lib/languages/json'
 import yaml from 'highlight.js/lib/languages/yaml'
 import bash from 'highlight.js/lib/languages/bash'
 import 'highlight.js/styles/github.css'
-import { articleGroups, getArticle } from '../articles'
+import { articleGroups, getArticle, resolveArticleImage } from '../articles'
 
 hljs.registerLanguage('python', python)
 hljs.registerLanguage('json', json)
@@ -28,11 +28,26 @@ const markdown = new MarkdownIt({
   },
 })
 
+const renderImage = markdown.renderer.rules.image
+markdown.renderer.rules.image = (tokens, index, options, environment, renderer) => {
+  const token = tokens[index]
+  const src = token?.attrGet('src')
+  const sourcePath = environment?.sourcePath
+  if (token && typeof src === 'string' && typeof sourcePath === 'string') {
+    token.attrSet('src', resolveArticleImage(sourcePath, src))
+  }
+
+  return (
+    renderImage?.(tokens, index, options, environment, renderer) ??
+    renderer.renderToken(tokens, index, options)
+  )
+}
+
 const route = useRoute()
 const article = computed(() => getArticle(route.query.note))
 
 const renderedArticle = computed(() => {
-  const environment = {}
+  const environment = { sourcePath: article.value?.sourcePath }
   const tokens = markdown.parse(article.value?.body ?? '', environment)
   const toc: { id: string; title: string }[] = []
   const usedIds = new Set<string>()
