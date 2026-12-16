@@ -1,56 +1,115 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
-import { articleGroups, getArticle } from './articles'
+import { renderArticle } from './articleMarkdown'
+import { getArticle } from './articles'
+import BlogSidebar from './components/BlogSidebar.vue'
 
 const route = useRoute()
 const activeArticle = computed(() =>
   route.name === 'home' ? getArticle(route.query.note) : undefined,
 )
+const renderedArticle = computed(() => {
+  const article = activeArticle.value
+  return article ? renderArticle(article) : undefined
+})
+
+const mobileMedia = window.matchMedia('(max-width: 800px)')
+const isMobile = ref(mobileMedia.matches)
+const drawerOpen = ref(false)
+const navigationDrawer = useTemplateRef<HTMLDialogElement>('navigationDrawer')
+
+function openDrawer() {
+  const drawer = navigationDrawer.value
+  if (drawer && !drawer.open) {
+    drawer.showModal()
+    drawerOpen.value = true
+    drawer.querySelector('.article-link[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }
+}
+
+function closeDrawer() {
+  navigationDrawer.value?.close()
+  drawerOpen.value = false
+}
+
+function updateLayout(event: MediaQueryListEvent) {
+  closeDrawer()
+  isMobile.value = event.matches
+}
+
+onMounted(() => mobileMedia.addEventListener('change', updateLayout))
+onUnmounted(() => mobileMedia.removeEventListener('change', updateLayout))
 </script>
 
 <template>
   <div class="blog-layout">
-    <aside class="sidebar">
+    <header v-if="isMobile" class="mobile-header">
+      <button
+        type="button"
+        class="menu-button"
+        aria-label="打开文章目录"
+        aria-haspopup="dialog"
+        aria-controls="mobile-navigation"
+        :aria-expanded="drawerOpen"
+        @click="openDrawer"
+      >
+        <span class="menu-icon" aria-hidden="true"></span>
+      </button>
       <RouterLink
         :to="{ name: 'home' }"
-        class="site-title"
+        class="mobile-site-title"
         :aria-current-value="route.query.note ? 'false' : 'page'"
       >
         Butcher Notes
       </RouterLink>
+    </header>
 
-      <p class="site-description">记录测试实践与学习过程</p>
-
-      <nav class="sidebar-nav" aria-label="文章导航">
-        <div v-for="group in articleGroups" :key="group.category">
-          <p class="nav-group-title">{{ group.category }}</p>
-
-          <RouterLink
-            v-for="article in group.articles"
-            :key="article.id"
-            :to="{ name: 'home', query: { note: article.id } }"
-            custom
-            v-slot="{ href, navigate }"
-          >
-            <a
-              :href="href"
-              class="article-link"
-              :data-testid="`sidebar-${article.id}`"
-              :aria-current="article.id === activeArticle?.id ? 'page' : undefined"
-              @click="navigate"
-            >
-              {{ article.title }}
-            </a>
-          </RouterLink>
-        </div>
-      </nav>
-
-      <p class="sidebar-footer">从一个小项目开始，逐步积累。</p>
+    <aside v-else class="sidebar">
+      <BlogSidebar :active-article-id="activeArticle?.id" :sections="renderedArticle?.toc" />
     </aside>
 
     <main class="main-content" id="main-content">
-      <RouterView />
+      <RouterView v-slot="{ Component, route: viewRoute }">
+        <component
+          v-if="viewRoute.name === 'home'"
+          :is="Component"
+          :article="activeArticle"
+          :rendered-article="renderedArticle"
+        />
+        <component v-else :is="Component" />
+      </RouterView>
     </main>
+
+    <dialog
+      v-if="isMobile"
+      id="mobile-navigation"
+      ref="navigationDrawer"
+      class="navigation-drawer"
+      aria-label="笔记导航"
+      @click.self="closeDrawer"
+      @close="drawerOpen = navigationDrawer?.open ?? false"
+    >
+      <div class="drawer-panel">
+        <BlogSidebar
+          :active-article-id="activeArticle?.id"
+          :sections="renderedArticle?.toc"
+          compact
+          @dismiss="closeDrawer"
+        >
+          <template #header-actions>
+            <button
+              type="button"
+              class="drawer-close"
+              aria-label="关闭文章目录"
+              autofocus
+              @click="closeDrawer"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </template>
+        </BlogSidebar>
+      </div>
+    </dialog>
   </div>
 </template>
