@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue'
+import { computed, reactive, ref, useId, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import type { ArticleSection } from '../articleMarkdown'
 import { articleGroups } from '../articles'
@@ -15,13 +15,41 @@ const emit = defineEmits<{ dismiss: [] }>()
 const route = useRoute()
 const sectionsId = useId()
 const sectionsExpanded = ref(true)
+const expandedSections = reactive(new Set<string>())
+const sectionGroups = computed(() => {
+  const groups: (ArticleSection & { children: ArticleSection[] })[] = []
+  for (const section of props.sections ?? []) {
+    const parent = groups.at(-1)
+    if (section.level === 3 && parent?.level === 2) {
+      parent.children.push(section)
+    } else {
+      groups.push({ ...section, children: [] })
+    }
+  }
+  return groups
+})
 
 watch(
-  () => props.activeArticleId,
-  () => {
-    sectionsExpanded.value = true
+  [() => props.activeArticleId, () => route.hash, sectionGroups],
+  ([articleId, hash, groups], [previousArticleId]) => {
+    if (articleId !== previousArticleId) {
+      sectionsExpanded.value = true
+      expandedSections.clear()
+    }
+
+    const parent = groups.find((group) => group.children.some((child) => `#${child.id}` === hash))
+    if (parent) expandedSections.add(parent.id)
   },
+  { immediate: true },
 )
+
+function toggleSection(id: string) {
+  if (expandedSections.has(id)) {
+    expandedSections.delete(id)
+  } else {
+    expandedSections.add(id)
+  }
+}
 
 function dismissOnClick(event: MouseEvent) {
   if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -90,16 +118,48 @@ function dismissOnClick(event: MouseEvent) {
             aria-label="本文目录"
             data-testid="article-toc"
           >
-            <li v-for="section in sections" :key="section.id">
-              <RouterLink
-                :to="{ name: 'home', query: route.query, hash: `#${section.id}` }"
-                class="section-link"
-                :class="{ 'section-link--subsection': section.level === 3 }"
-                :aria-current-value="route.hash === `#${section.id}` ? 'location' : 'false'"
-                @click="dismissOnClick"
+            <li v-for="section in sectionGroups" :key="section.id">
+              <div class="section-row">
+                <button
+                  v-if="section.children.length"
+                  type="button"
+                  class="section-toggle"
+                  :aria-label="`${expandedSections.has(section.id) ? '收起' : '展开'}「${section.title}」的子章节`"
+                  :aria-controls="`${sectionsId}-${section.id}`"
+                  :aria-expanded="expandedSections.has(section.id)"
+                  @click="toggleSection(section.id)"
+                >
+                  <span aria-hidden="true">{{ expandedSections.has(section.id) ? '−' : '+' }}</span>
+                </button>
+
+                <RouterLink
+                  :to="{ name: 'home', query: route.query, hash: `#${section.id}` }"
+                  class="section-link"
+                  :class="{ 'section-link--subsection': section.level === 3 }"
+                  :aria-current-value="route.hash === `#${section.id}` ? 'location' : 'false'"
+                  @click="dismissOnClick"
+                >
+                  {{ section.title }}
+                </RouterLink>
+              </div>
+
+              <ul
+                v-if="section.children.length"
+                :id="`${sectionsId}-${section.id}`"
+                :hidden="!expandedSections.has(section.id)"
+                class="section-children"
               >
-                {{ section.title }}
-              </RouterLink>
+                <li v-for="child in section.children" :key="child.id">
+                  <RouterLink
+                    :to="{ name: 'home', query: route.query, hash: `#${child.id}` }"
+                    class="section-link section-link--subsection"
+                    :aria-current-value="route.hash === `#${child.id}` ? 'location' : 'false'"
+                    @click="dismissOnClick"
+                  >
+                    {{ child.title }}
+                  </RouterLink>
+                </li>
+              </ul>
             </li>
           </ul>
         </li>

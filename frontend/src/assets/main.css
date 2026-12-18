@@ -88,14 +88,15 @@ a:focus-visible {
 }
 
 .sidebar-articles,
-.article-sections {
+.article-sections,
+.section-children {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .sidebar-articles > li,
-.article-sections > li {
+.article-sections li {
   margin: 0;
 }
 
@@ -103,7 +104,8 @@ a:focus-visible {
   margin-top: 4px;
 }
 
-.article-row {
+.article-row,
+.section-row {
   position: relative;
 }
 
@@ -116,14 +118,14 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.article-sections-toggle {
+.article-sections-toggle,
+.section-toggle {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
   display: grid;
   place-items: center;
   width: 32px;
-  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -133,7 +135,16 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.article-sections-toggle span {
+.article-sections-toggle {
+  height: 44px;
+}
+
+.section-toggle {
+  inset-block-end: 0;
+  inset-inline-start: calc(var(--sidebar-section-padding) - var(--sidebar-label-inset));
+}
+
+:is(.article-sections-toggle, .section-toggle) span {
   display: grid;
   place-items: center;
   width: 16px;
@@ -144,11 +155,11 @@ a:focus-visible {
   line-height: 1;
 }
 
-.article-sections-toggle:hover {
+:is(.article-sections-toggle, .section-toggle):hover {
   background: #d6e3fa;
 }
 
-.article-sections-toggle:focus-visible {
+:is(.article-sections-toggle, .section-toggle):focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: -2px;
 }
@@ -199,12 +210,15 @@ a:focus-visible {
   line-height: 22px;
 }
 
-.sidebar .article-sections-toggle {
+.sidebar :is(.article-sections-toggle, .section-toggle) {
   width: 28px;
+}
+
+.sidebar .article-sections-toggle {
   height: 40px;
 }
 
-.sidebar .article-sections-toggle span {
+.sidebar :is(.article-sections-toggle, .section-toggle) span {
   width: 12px;
   height: 12px;
   font-size: 10px;
@@ -230,7 +244,6 @@ a:focus-visible {
 .article {
   max-width: 800px;
   min-width: 0;
-  margin: 0 auto;
   overflow-wrap: anywhere;
 }
 
