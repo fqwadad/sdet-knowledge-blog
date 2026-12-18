@@ -69,17 +69,25 @@ onUnmounted(() => mobileMedia.removeEventListener('change', updateLayout))
       <BlogSidebar :active-article-id="activeArticle?.id" :sections="renderedArticle?.toc" />
     </aside>
 
-    <main class="main-content" id="main-content">
-      <RouterView v-slot="{ Component, route: viewRoute }">
-        <component
-          v-if="viewRoute.name === 'home'"
-          :is="Component"
-          :article="activeArticle"
-          :rendered-article="renderedArticle"
-        />
-        <component v-else :is="Component" />
-      </RouterView>
-    </main>
+    <div class="main-content">
+      <main id="main-content">
+        <RouterView v-slot="{ Component, route: viewRoute }">
+          <component
+            v-if="viewRoute.name === 'home'"
+            :is="Component"
+            :article="activeArticle"
+            :rendered-article="renderedArticle"
+          />
+          <component v-else :is="Component" />
+        </RouterView>
+      </main>
+
+      <footer class="site-footer" :class="{ 'site-footer--article': activeArticle }">
+        <span>© 2026 Butcher Notes</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/fqwadad/sdet-knowledge-blog">GitHub 源码</a>
+      </footer>
+    </div>
 
     <dialog
       v-if="isMobile"
