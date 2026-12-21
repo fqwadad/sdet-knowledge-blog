@@ -108,7 +108,7 @@ function dismissOnClick(event: MouseEvent) {
                 class="article-link"
                 :data-testid="`sidebar-${article.id}`"
                 :aria-current="article.id === activeArticleId ? 'page' : undefined"
-                @click="navigate"
+                @click="navigate($event); dismissOnClick($event)"
               >
                 {{ article.title }}
               </a>
