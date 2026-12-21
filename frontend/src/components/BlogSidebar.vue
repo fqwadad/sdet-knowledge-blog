@@ -66,20 +66,25 @@ function dismissOnClick(event: MouseEvent) {
       :aria-current-value="route.query.note ? 'false' : 'page'"
       @click="dismissOnClick"
     >
-      Butcher Notes
+      <img class="site-avatar" src="../assets/github-avatar.png" width="72" height="72" alt="" />
+      <span>butcher</span>
     </RouterLink>
 
     <slot name="header-actions" />
-  </div>
 
-  <p v-if="!compact" class="site-description">记录测试实践与学习过程</p>
+    <p class="site-description">人生如逆旅，我亦是行人。</p>
+  </div>
 
   <nav class="sidebar-nav" aria-label="文章导航">
     <div v-for="group in articleGroups" :key="group.category">
       <p class="nav-group-title">{{ group.category }}</p>
 
       <ul class="sidebar-articles">
-        <li v-for="article in group.articles" :key="article.id">
+        <li
+          v-for="article in group.articles"
+          :key="article.id"
+          :class="{ 'is-current-article': article.id === activeArticleId }"
+        >
           <div class="article-row">
             <button
               v-if="article.id === activeArticleId && sections?.length"
@@ -118,7 +123,11 @@ function dismissOnClick(event: MouseEvent) {
             aria-label="本文目录"
             data-testid="article-toc"
           >
-            <li v-for="section in sectionGroups" :key="section.id">
+            <li
+              v-for="section in sectionGroups"
+              :key="section.id"
+              :class="{ 'is-expanded-section': expandedSections.has(section.id) }"
+            >
               <div class="section-row">
                 <button
                   v-if="section.children.length"
@@ -167,5 +176,4 @@ function dismissOnClick(event: MouseEvent) {
     </div>
   </nav>
 
-  <p v-if="!compact" class="sidebar-footer">从一个小项目开始，逐步积累。</p>
 </template>

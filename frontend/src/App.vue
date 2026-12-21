@@ -61,7 +61,7 @@ onUnmounted(() => mobileMedia.removeEventListener('change', updateLayout))
         class="mobile-site-title"
         :aria-current-value="route.query.note ? 'false' : 'page'"
       >
-        Butcher Notes
+        butcher
       </RouterLink>
     </header>
 
@@ -83,7 +83,7 @@ onUnmounted(() => mobileMedia.removeEventListener('change', updateLayout))
       </main>
 
       <footer class="site-footer" :class="{ 'site-footer--article': activeArticle }">
-        <span>© 2026 Butcher Notes</span>
+        <span>© 2026 butcher</span>
         <span aria-hidden="true">·</span>
         <a href="https://github.com/fqwadad/sdet-knowledge-blog">GitHub 源码</a>
       </footer>
