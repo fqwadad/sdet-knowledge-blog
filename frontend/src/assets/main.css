@@ -36,6 +36,10 @@ a:focus-visible {
   min-height: 100vh;
 }
 
+.blog-layout--home {
+  --home-header-height: 72px;
+}
+
 .mobile-header,
 .navigation-drawer {
   display: none;
@@ -49,6 +53,12 @@ a:focus-visible {
   padding: 36px 24px;
   background: #f5f7fb;
   border-right: 1px solid #e2e8f0;
+}
+
+.blog-layout--home .sidebar {
+  top: var(--home-header-height);
+  height: calc(100vh - var(--home-header-height));
+  height: calc(100svh - var(--home-header-height));
 }
 
 .sidebar-header {
@@ -287,6 +297,11 @@ a:focus-visible {
   flex: 1;
 }
 
+.blog-layout--home .main-content {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -324,6 +339,10 @@ a:focus-visible {
 .directory-page {
   max-width: var(--directory-width);
   overflow-wrap: anywhere;
+}
+
+.blog-layout--home #notes {
+  scroll-margin-top: calc(var(--home-header-height) + 12px);
 }
 
 .directory-page .article-header {
@@ -419,6 +438,10 @@ code {
 
   .blog-layout {
     display: block;
+  }
+
+  .blog-layout--home {
+    --home-header-height: var(--mobile-header-height);
   }
 
   .sidebar {

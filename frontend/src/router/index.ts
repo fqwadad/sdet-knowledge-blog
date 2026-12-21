@@ -5,11 +5,13 @@ import HomeView from '../views/HomeView.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, _from, savedPosition) {
-    if (savedPosition) return savedPosition
+    const isNotesDirectory = to.name === 'home' && !to.query.note && to.hash === '#notes'
+    if (savedPosition && !isNotesDirectory) return savedPosition
     if (!to.hash) return { top: 0 }
 
     const heading = document.getElementById(to.hash.slice(1))
     if (heading) {
+      if (isNotesDirectory) heading.focus({ preventScroll: true })
       const top = Number.parseFloat(getComputedStyle(heading).scrollMarginTop) || 0
       return { el: heading, top }
     }

@@ -4,8 +4,10 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { renderArticle } from './articleMarkdown'
 import { getArticle } from './articles'
 import BlogSidebar from './components/BlogSidebar.vue'
+import HomeCover from './components/HomeCover.vue'
 
 const route = useRoute()
+const showHomeCover = computed(() => route.name === 'home' && !route.query.note)
 const activeArticle = computed(() =>
   route.name === 'home' ? getArticle(route.query.note) : undefined,
 )
@@ -43,8 +45,15 @@ onUnmounted(() => mobileMedia.removeEventListener('change', updateLayout))
 </script>
 
 <template>
-  <div class="blog-layout">
-    <header v-if="isMobile" class="mobile-header">
+  <div class="blog-layout" :class="{ 'blog-layout--home': showHomeCover }">
+    <HomeCover
+      v-if="showHomeCover"
+      :is-mobile="isMobile"
+      :drawer-open="drawerOpen"
+      @open-navigation="openDrawer"
+    />
+
+    <header v-if="isMobile && !showHomeCover" class="mobile-header">
       <button
         type="button"
         class="menu-button"
@@ -65,7 +74,7 @@ onUnmounted(() => mobileMedia.removeEventListener('change', updateLayout))
       </RouterLink>
     </header>
 
-    <aside v-else class="sidebar">
+    <aside v-if="!isMobile" class="sidebar">
       <BlogSidebar :active-article-id="activeArticle?.id" :sections="renderedArticle?.toc" />
     </aside>
 

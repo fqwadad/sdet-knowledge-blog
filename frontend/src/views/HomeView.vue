@@ -31,7 +31,12 @@ const route = useRoute()
     <div class="markdown-body" v-html="renderedArticle.bodyHtml"></div>
   </article>
 
-  <section v-else class="directory-page">
+  <section
+    v-else
+    :id="route.query.note ? undefined : 'notes'"
+    :tabindex="route.query.note ? undefined : -1"
+    class="directory-page"
+  >
     <header class="article-header">
       <h1>{{ route.query.note ? '找不到这篇笔记' : '测试开发笔记' }}</h1>
     </header>
